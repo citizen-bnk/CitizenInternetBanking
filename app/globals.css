@@ -509,3 +509,14 @@ html[data-theme="light"] { --series-this: #c42a85; --series-last: #2f7fe0; }
 .auth-card a,.auth-form .box a{color:#d8baff}.auth-card .account-grid a,.auth-form .box .account-grid a{color:#f4f2fb}.registration-progress{height:4px;background:#38204f;border-radius:4px;overflow:hidden;margin:12px 0 22px}.registration-progress span{display:block;height:100%;background:linear-gradient(100deg,#ac28ff,#f200b6)}.registration-actions{display:flex;align-items:center;gap:12px;margin-top:22px}.registration-actions .btn{flex:1;margin:0}.registration-back{border:1px solid #674589;background:transparent;color:#e0c9ff;padding:13px 16px;border-radius:12px;font:inherit;cursor:pointer}.registration-review{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}.registration-review dt{color:#b3a3cb}.registration-review dd{margin:0;overflow-wrap:anywhere}.auth .err a,.auth .alert.err a{margin:8px;display:inline-block}.auth .err button,.auth .alert.err button{font:inherit;background:transparent;color:inherit;border:1px solid #ae7390;border-radius:8px;padding:8px}
 
 .content,.dash>*,.split>*,.two-col>*,.panel,.auth-form{min-width:0}.field input,.field select,.field textarea{max-width:100%}.err,.alert,.access-note{overflow-wrap:anywhere}@media(max-width:860px){.auth input,.auth select,.auth textarea{font-size:16px}.btn,.demo-toggle,.registration-back{min-height:44px}.registration-actions{flex-wrap:wrap}.content .actions{flex-wrap:wrap}.content .table-wrap{max-width:100%}}
+
+/* Account sharing keeps actions in a dedicated final column. */
+.account-choice{gap:8px!important;min-width:0}
+.account-select{display:flex;align-items:center;gap:12px;min-width:0;flex:1;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;text-decoration:none;padding:4px}
+.account-select>.ico{flex-shrink:0}.account-select .grow{min-width:0}.account-more{flex:0 0 44px;min-height:44px}
+.account-share-dialog{position:fixed;inset:0;margin:auto;width:min(480px,calc(100vw - 32px));max-height:90dvh;overflow:auto;padding:24px;border:1px solid var(--border-strong);border-radius:20px;background:var(--panel-solid);color:var(--ink-0);box-shadow:var(--shadow)}
+.account-share-dialog::backdrop{background:rgba(3,1,12,.7);backdrop-filter:blur(4px)}
+.account-share-text{width:100%;min-height:245px;resize:vertical;margin:16px 0;line-height:1.6;font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.account-share-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.account-share-actions .btn{padding:12px 8px;gap:8px;min-height:48px}
+.account-share-status{min-height:24px;font-size:13px;margin-top:16px;color:var(--ink-2)}
+@media(max-width:520px){.account-select{flex-wrap:wrap}.account-select>.amt,.account-select>span:last-child{font-size:13px}.account-share-dialog{padding:20px 16px}.account-share-actions .btn{flex-direction:column;font-size:12px}}
