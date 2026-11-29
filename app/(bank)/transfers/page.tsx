@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
+import FindRecipient from "@/components/FindRecipient";
 import { Modal, PageHead, SecureNote, Skeleton } from "@/components/ui";
 import { api, newIdem } from "@/lib/api";
 import { useBank } from "@/lib/bank";
@@ -250,6 +251,7 @@ function Transfers() {
               <h2>Recipient</h2>
               {tab !== "international" && <button className="link" onClick={() => setAdding(true)}>+ New beneficiary</button>}
             </div>
+            {tab === "citizen" && <FindRecipient onSaved={async id=>{await refresh();setBenId(id);}}/>}
             <label className="search-in"><Icon name="search" size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search beneficiaries" aria-label="Search beneficiaries" /></label>
             {list.map((b) => (
               <div key={b.id} className={`row clickable${ben?.id === b.id ? " selected" : ""}`} onClick={() => setBenId(ben?.id === b.id ? null : b.id)} role="button" tabIndex={0}

@@ -1,4 +1,6 @@
 "use client";
+import AccountActions from "@/components/AccountActions";
+import {EnergizeAccount} from '@/components/EnergizeAccount';
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -10,7 +12,7 @@ import { useBank } from "@/lib/bank";
 import { fmtDateTime, fmtDay, localEquiv, money } from "@/lib/format";
 import type { Entry } from "@/lib/types";
 
-const TYPE_LABEL: Record<string, string> = { CURRENT: "Transactional", SAVINGS: "Savings", FIXED_DEPOSIT: "Fixed deposit" };
+const TYPE_LABEL: Record<string, string> = { CURRENT: "Transactional", SAVINGS: "Savings", FIXED_DEPOSIT: "Fixed deposit", CRYPTO:"Crypto sandbox" };
 
 function Accounts() {
   const { data } = useBank();
@@ -43,14 +45,15 @@ function Accounts() {
     <>
       <PageHead title="My Accounts" sub={`Total balance ${money(total)}${eq ? ` · ≈ ${eq}` : ""} across ${data.accounts.length} accounts`}
         actions={<Link className="btn secondary small" href="/transfers?tab=own"><Icon name="transfer" size={16} /> Move money</Link>} />
-      <div className="split" style={{ gridTemplateColumns: "minmax(0,0.8fr) minmax(0,1.4fr)" }}>
+      <EnergizeAccount/><div className="split" style={{ gridTemplateColumns: "minmax(0,0.8fr) minmax(0,1.4fr)" }}>
         <div>
           {data.accounts.map((a) => (
-            <div key={a.id} className={`row clickable${a.id === acc.id ? " selected" : ""}`} onClick={() => router.replace(`/accounts?id=${a.id}`)}
-              role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && router.replace(`/accounts?id=${a.id}`)}>
+            <div key={a.id} className={`row clickable account-choice${a.id === acc.id ? " selected" : ""}`}>
+              <button type="button" className="account-select" aria-pressed={a.id === acc.id} onClick={() => router.replace(`/accounts?id=${a.id}`)}>
               <span className="ico"><Icon name={a.type === "SAVINGS" ? "piggy" : a.type === "FIXED_DEPOSIT" ? "lock" : "wallet"} size={20} /></span>
               <span className="grow"><span className="title">{a.name}</span><span className="sub">{a.number.replace(/(\d{4})(?=\d)/g, "$1 ")}</span></span>
               <span style={{ textAlign: "right" }}><span className="amt pos num" style={{ display: "block" }}>{money(a.balance)}</span><span className="faint" style={{ fontSize: 12 }}>Available</span></span>
+              </button><AccountActions account={a} holder={[data.user.firstName,data.user.lastName].filter(Boolean).join(" ")}/>
             </div>
           ))}
         </div>

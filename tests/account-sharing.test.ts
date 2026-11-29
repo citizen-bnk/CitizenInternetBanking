@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {accountDetails,accountEmailLink} from '../lib/account-sharing';
+const account={name:'My cheque account',type:'CURRENT' as const,number:'0123456789',currency:'LSL',balance:'25000',password:'never-share',pin:'1234'};
+const text=accountDetails(account,'Investor Example');
+assert.ok(text.includes('Account holder: Investor Example'));
+assert.ok(text.includes('Account number: 0123456789'));
+assert.ok(text.includes('Account type: Cheque'));
+assert.ok(text.includes('Do not send real money'));
+for(const sensitive of ['25000','never-share','1234\n','password','pin:'])assert.ok(!text.includes(sensitive));
+const link=accountEmailLink(text+'\nA&B #?');
+assert.ok(link.startsWith('mailto:?subject='));
+assert.equal(new URLSearchParams(link.split('?')[1]).get('body'),text+'\nA&B #?');
+assert.ok(accountDetails({...account,type:'CRYPTO'},'Investor').includes('not a blockchain wallet'));
+console.log('Banking details privacy, pre-licensing notice and email encoding passed.');

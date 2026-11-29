@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import AccountActions from "@/components/AccountActions";
 import { useState } from "react";
 import Icon from "@/components/Icon";
 import { ChatLog, Composer } from "@/components/Chat";
@@ -69,11 +70,11 @@ export default function Dashboard() {
             <div className="panel-head"><h2>My accounts</h2><Link href="/accounts">View all →</Link></div>
             <div className="list">
               {data.accounts.map((a) => (
-                <Link key={a.id} href={`/accounts?id=${a.id}`} className="row">
+                <div key={a.id} className="row account-choice"><Link href={`/accounts?id=${a.id}`} className="account-select">
                   <span className="ico"><Icon name={a.type === "SAVINGS" ? "piggy" : a.type === "FIXED_DEPOSIT" ? "lock" : "wallet"} size={20} /></span>
                   <span className="grow"><span className="title">{a.name}</span><span className="sub">•••• {a.last4}</span></span>
                   <span style={{ textAlign: "right" }}><span className="amt num" style={{ display: "block" }}>{mask(money(a.balance))}</span><span className="chip ok">Active</span></span>
-                </Link>
+                </Link><AccountActions account={a} holder={[data.user.firstName,data.user.lastName].filter(Boolean).join(" ")}/></div>
               ))}
             </div>
           </section>

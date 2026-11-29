@@ -1,0 +1,15 @@
+'use client';
+import {useState} from 'react';
+import {api} from '@/lib/api';
+import Icon from './Icon';
+type Recipient={name:string;phone:string;accounts:{type:string;last4:string;currency:string;token:string}[]};
+type ContactNavigator=Navigator&{contacts?:{select:(fields:string[],options:{multiple:boolean})=>Promise<{tel?:string[]}[]>}};
+export default function FindRecipient({onSaved}:{onSaved:(id:string)=>Promise<void>}){
+ const [phone,setPhone]=useState(''),[recipients,setRecipients]=useState<Recipient[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ async function find(phones:string[]){setBusy(true);setMessage('');setRecipients([]);try{const r=await api<{recipients:Recipient[]}>('/api/beneficiaries/discover',{body:{phones}});setRecipients(r.recipients);if(!r.recipients.length)setMessage('No eligible Citizen account found. Check the number, or add a beneficiary using their account number.');}catch(e){setMessage(e instanceof Error?e.message:'Could not find this recipient. Retry.');}finally{setBusy(false);}}
+ async function contacts(){const picker=(navigator as ContactNavigator).contacts;if(!picker){setMessage('Contact picking is unavailable here. Enter their mobile number instead.');return;}try{const selected=await picker.select(['name','tel'],{multiple:true});const phones=selected.flatMap(c=>c.tel||[]);if(phones.length>20){setMessage('Select up to 20 mobile numbers at a time.');return;}if(phones.length)await find(phones);}catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))setMessage('Contacts could not open. Enter a mobile number instead.');}}
+ async function select(token:string){setBusy(true);setMessage('');try{const r=await api<{beneficiary:{id:string}}>('/api/beneficiaries/discover',{body:{token}});await onSaved(r.beneficiary.id);setRecipients([]);setMessage('Recipient selected. Review the payment details before confirming.');}catch(e){setMessage(e instanceof Error?e.message:'Could not select this account. Find the recipient again.');}finally{setBusy(false);}}
+ return <section className="recipient-discovery"><h3>Find a Citizen recipient</h3><form className="recipient-search" onSubmit={e=>{e.preventDefault();void find([phone]);}}><label className="field"><span>Mobile number</span><input className="input" type="tel" placeholder="e.g. +266 5800 1234" value={phone} onChange={e=>setPhone(e.target.value)} required maxLength={35}/></label><button className="btn secondary" disabled={busy}>Find</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>void contacts()}><Icon name="phone"/>Contacts</button></form>
+ {recipients.map(r=><div key={r.phone} className="recipient-match"><strong>{r.name}</strong><p className="muted">{r.phone}</p><div className="recipient-accounts">{r.accounts.map(a=><button type="button" className="btn secondary" disabled={busy} key={a.token} onClick={()=>void select(a.token)}>{({CURRENT:'Cheque',SAVINGS:'Savings',CRYPTO:'Crypto sandbox'} as Record<string,string>)[a.type]} · •••• {a.last4} · {a.currency}</button>)}</div></div>)}
+ <p role="status" className="muted">{busy?'Checking…':message}</p></section>;
+}
