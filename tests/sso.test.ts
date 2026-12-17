@@ -24,6 +24,11 @@ const withCookie = (status: number, cookies: string[]) => {
 };
 const CODE = "x".repeat(40);
 
+test('a dormant account is directed to reactivation', async()=>{
+  const response=Response.json({code:'ACCOUNT_DORMANT'},{status:423});
+  assert.deepEqual(await redeemHandoff(CODE,'https://c',fakeFetch(response)),{ok:false,reason:'dormant'});
+});
+
 test("redeemHandoff posts the code to Core and returns its cookies", async () => {
   const seen: { url?: string; init?: RequestInit } = {};
   const out = await redeemHandoff(CODE, "https://core.example.test/", fakeFetch(withCookie(200, ["cb_session=abc; Path=/; HttpOnly"]), seen));

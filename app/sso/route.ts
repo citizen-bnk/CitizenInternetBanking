@@ -21,6 +21,7 @@ export async function GET(req: NextRequest) {
     process.env.CORE_API_URL || "http://localhost:4000",
   );
   if (!result.ok) {
+    if(result.reason==='dormant')return see('https://citizenbank.co.ls/account-dormancy');
     return see(`/login?reason=${result.reason}`);
   }
   const res = see(safeNext(url.searchParams.get("next")));

@@ -11,7 +11,7 @@ export function safeNext(value: string | null | undefined): string {
   return value;
 }
 
-export type Redeemed = { ok: true; setCookies: string[] } | { ok: false; reason: "sso" | "unavailable" };
+export type Redeemed = { ok: true; setCookies: string[] } | { ok: false; reason: "sso" | "unavailable" | "dormant" };
 
 export async function redeemHandoff(
   code: string,
@@ -31,6 +31,7 @@ export async function redeemHandoff(
   } catch {
     return { ok: false, reason: "unavailable" };
   }
+  if (res.status===423 && (await res.json().catch(()=>null))?.code==='ACCOUNT_DORMANT') return {ok:false,reason:'dormant'};
   if (!res.ok) return { ok: false, reason: res.status >= 500 ? "unavailable" : "sso" };
   const setCookies = res.headers.getSetCookie();
   // A success without a session cookie would leave the person signed out; treat it as a failure.
